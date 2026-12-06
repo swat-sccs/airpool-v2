@@ -12,8 +12,6 @@ import ProfilePicture from '@/components/ProfilePicture'
 import CarpoolCard from "@/components/CarpoolCard";
 import { useState } from "react";
 
-import { PrismaClient } from '@prisma/client'
-
 
 const poolData = [
     {
@@ -147,7 +145,7 @@ export default function Home() {
                 {
                     poolData.map(function(p){
                         return (
-                        <div className="scale-50 [&>*]:[20px] [&>*]:mb-[20px]">
+                        <div key={`${p.destination}-${p.date}-${p.time}`} className="scale-50 [&>*]:[20px] [&>*]:mb-[20px]">
 
                             <CarpoolCard isDotBlue={p.isDotBlue} destination={p.destination} vehicleType={p.vehicleType} paymentMethods={p.paymentMethods} seatCount={p.seatCount} time={p.time} date={p.date} displayType={displayTypes[displayTypeIndex]} />
                         </div>

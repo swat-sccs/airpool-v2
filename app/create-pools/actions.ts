@@ -1,10 +1,9 @@
 'use server'
-import { PrismaClient} from '@prisma/client'
+import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 
 export async function createPoolAction(formData: FormData) {
     
-    const prisma = new PrismaClient({});
     
     const dateValue = formData.get('date');
         if (!dateValue) {

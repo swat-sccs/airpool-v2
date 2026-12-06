@@ -106,3 +106,6 @@ dist
 # Local MariaDB data directories (bind-mounted by docker-compose). Never commit.
 /data/
 /data_backup/
+
+# Next.js generated types
+next-env.d.ts

@@ -3,8 +3,7 @@ import CalendarView from "@/components/CalendarView'";
 import CarpoolCard from "@/components/CarpoolCard";
 import SCCSBox from "@/components/SCCSBox";
 import { useState } from "react";
-export const dynamic = 'force-dynamic' // defaults to auto
-import { Carpool, PrismaClient, TransportationType} from '@prisma/client'
+import type { Carpool } from "@prisma/client";
 
 
 const displayTypes = ["list", "grid"];
@@ -19,12 +18,8 @@ export default function Pools(props: {carpools:Carpool[]}){
     }
 
     const data = props.carpools.map(function(p){
-        var paymentTypes = [""];
-        if (p.acceptsApplePay) {paymentTypes.push("Apple Pay")}
-        if (p.acceptsCash) {paymentTypes.push("Cash")}
-        if (p.acceptsVenmo) {paymentTypes.push("Venmo")}
-        if (p.acceptsZelle) {paymentTypes.push("Zelle")}
-        return <CarpoolCard isDotBlue={true} destination={p.destination} vehicleType={p.transportationType.toString()} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={p.meetingTime.toLocaleTimeString('en-US', { timeZone: 'UTC' })} date={p.meetingTime.toDateString()} displayType={displayTypes[displayTypeIndex]} />
+        const paymentTypes = p.paymentType ? [p.paymentType] : [];
+        return <CarpoolCard key={p.id} isDotBlue={true} destination={p.destination} vehicleType={p.transportationType} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={p.meetingTime.toLocaleTimeString('en-US', { timeZone: 'UTC' })} date={p.meetingTime.toDateString()} displayType={displayTypes[displayTypeIndex]} />
     })
 
     return (

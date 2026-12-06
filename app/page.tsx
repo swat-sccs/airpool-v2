@@ -3,7 +3,10 @@ import SCCSFooter from '@/components/SCCSFooter'
 import PoolCardGrouping from '@/components/PoolCardGrouping'
 import SCCSHeader from '@/components/SCCSHeader'
 import Link from 'next/link'
-import { PrismaClient} from '@prisma/client'
+import { prisma } from '@/lib/prisma'
+
+// Reads the database on every request, so never prerender at build time.
+export const dynamic = 'force-dynamic'
 
 const displayTypes = ["list", "grid"];
 
@@ -27,7 +30,6 @@ export default async function Home() {
     </Link>
   );
 
-  const prisma = new PrismaClient({});
       //change findMany to find recent only
       const poolsOrdered = await prisma.carpool.findMany({
         orderBy: {
