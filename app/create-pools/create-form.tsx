@@ -1,8 +1,10 @@
 "use client"
-import { createPoolAction } from "./actions";
+import { useActionState } from "react";
+import { createPoolAction, type CreatePoolState } from "./actions";
 
 export default function CreateForm(){
-    
+    const [state, formAction, pending] = useActionState<CreatePoolState, FormData>(createPoolAction, {});
+
     return(
         <div className="flex flex-col gap-8 ml-[5%] mt-[5%] w-full">
             <div className="grid grid-cols-5">
@@ -11,7 +13,8 @@ export default function CreateForm(){
                 </div>
             </div>
            
-            <form action={createPoolAction} className="grid grid-cols-5 gap-4 items-center">
+            <form action={formAction} className="grid grid-cols-5 gap-4 items-center">
+                {state.error && <p role="alert" className="col-start-2 col-span-4 text-2xl text-red-700">{state.error}</p>}
                 <label htmlFor="name" className="text-3xl text-right">
                     Pool Name:
                 </label>
@@ -58,8 +61,8 @@ export default function CreateForm(){
                     
                 </textarea>
 
-                <button type="submit" className="col-start-2 col-span-1 p-4 text-2xl rounded-slight border border-black">
-                    Submit                    
+                <button type="submit" disabled={pending} className="col-start-2 col-span-1 p-4 text-2xl rounded-slight border border-black disabled:opacity-50">
+                    {pending ? "Creating…" : "Submit"}
                 </button>
 
             </form>
