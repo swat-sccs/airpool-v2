@@ -7,16 +7,14 @@ import styles from "./SCCSBox.module.css"
 
 export default function CreatePoolButton(props: any){
 
-    var contents: any = props.contents || [];
-    if (!(contents instanceof Array)){
-        contents = Array.of(contents);
-    }
+    const rawContents = props.contents || [];
+    const contents: any[] = Array.isArray(rawContents) ? rawContents : [rawContents];
     return (
         <div className={styles.Card + " bg-primary m-auto rounded w-fit"}>
             <div className="flex flex-col gap-[12px]"> {
-                contents.map(function(content: any){
+                contents.map(function(content: any, index: number){
                     return (
-                            <div>
+                            <div key={index}>
                                 {content || "No content specified"}
                             </div>
                     )

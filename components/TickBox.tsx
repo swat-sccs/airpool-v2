@@ -5,7 +5,7 @@ import { useState } from "react"
 
 export default function TickBox(props: any){
 
-  var [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   function onCheck(){
     setChecked(!checked);

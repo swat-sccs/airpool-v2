@@ -45,7 +45,7 @@ export default function CarpoolCard (props: any){
             {Object.entries(paymentMethodSymbols).map(function(entry){
                 const [method, symbol] = entry;
                 if (paymentMethods.includes(method)){
-                    return <div className={styles["mini-icon"]}> {symbol} </div>
+                    return <div key={method} className={styles["mini-icon"]}> {symbol} </div>
                 }
             })}
         </div>

@@ -106,8 +106,8 @@ function createDay(dayOnCalendar: number, monthOnCalendar: number, daysInMonth: 
         <div className="flex flex-col items-center gap-[5px] mt-[6px] mb-[3px]">
             {
                 (poolsOnDay != undefined) ?
-                poolsOnDay.slice(0, 2).map(function(pool){
-                    return <div className="bg-[#B4B4B4] w-[10.4vw] p-[2px_1px] g:p-[4px_3px] text-[10px] lg:text-[14px] xl:text-[17px] text-center rounded-slight pb-[6px]">
+                poolsOnDay.slice(0, 2).map(function(pool, index){
+                    return <div key={index} className="bg-[#B4B4B4] w-[10.4vw] p-[2px_1px] g:p-[4px_3px] text-[10px] lg:text-[14px] xl:text-[17px] text-center rounded-slight pb-[6px]">
                                 <div className="text-left text-[12px] font-bold mt-[2px] ml-[3px] mb-[6px]">{pool.time}</div>
                                 <div className={lineClampClass}>{pool.departure}</div>
                                 <div className={lineClampClass}>↧</div>
@@ -195,7 +195,7 @@ export default function CalendarView(props: any){
                 <div className="grid-container grid items-center justify-items-center grid-cols-7 md:pt-[24px] lg:pt-[36px] pl-[10px] pr-[10px]">
                 {
                     daysOfWeek.map(function(day){
-                        return <div className="text-center md:text-[14px] lg:text-[18px] xl:text-[28px] mb-[4px]">{day}</div>
+                        return <div key={day} className="text-center md:text-[14px] lg:text-[18px] xl:text-[28px] mb-[4px]">{day}</div>
                     })
                 }
                 {

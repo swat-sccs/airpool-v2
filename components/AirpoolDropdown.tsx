@@ -31,7 +31,7 @@ export default function AirpoolDropdown(props: any){
                 <option id="NA"> - </option>
                 {
                     props.options.map(function(option: any){
-                        return (<option id={option[0]}>{option[1]}</option>);
+                        return (<option key={option[0]} id={option[0]}>{option[1]}</option>);
                     })
                 }
             </select>
