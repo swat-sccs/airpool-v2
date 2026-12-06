@@ -102,3 +102,7 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Local MariaDB data directories (bind-mounted by docker-compose). Never commit.
+/data/
+/data_backup/
