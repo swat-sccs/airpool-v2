@@ -1,29 +1,44 @@
-name: Build Docker Compose Debug
+name: Build and test
 
 on:
   push:
-    branches: [ '**' ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  app:
+    name: Lint, typecheck and build
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      # After `next build` so the generated route and image types exist.
+      - run: npx tsc --noEmit
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build with docker compose debug
-        run: |
-          docker compose -f docker-compose.debug.yml build
-
-      - name: Verify containers start
-        run: |
-          docker compose -f docker-compose.debug.yml up -d
-          docker compose -f docker-compose.debug.yml ps
-          docker compose -f docker-compose.debug.yml down
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
