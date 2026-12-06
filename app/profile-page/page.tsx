@@ -82,6 +82,7 @@ export default function Home() {
       body: JSON.stringify({ name }) //convert name data to JSON string
     })
     const data = await nameResult.json() //waits for server response (read as JSON), response = new user row 
+    if (!nameResult.ok) { setMessage(data.error || 'Could not create user'); return }
     setMessage(`Created user: ${data.name} (id: ${data.id})`) //change message to show inputted name & id #, react re-renders
     setName('') //reset input field 
   }

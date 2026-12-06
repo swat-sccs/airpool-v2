@@ -1,34 +1,62 @@
 'use server'
-import { prisma } from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 
-export async function createPoolAction(formData: FormData) {
-    
-    
-    const dateValue = formData.get('date');
-        if (!dateValue) {
-        // Handle the error: return a response or throw
-        throw new Error("Date is required");
-        }
-        const meetingTime = new Date(dateValue.toString());
+export type CreatePoolState = { error?: string }
 
-    try{
-        await prisma.carpool.create({    
-        data: {
-            name: String(formData.get('name')),
-            destination: String(formData.get('destination')),
-            meetingTime: meetingTime,
-            transportationType: String(formData.get('transportType')),
-            availableSeats: Number(formData.get('seats')),
-            meetingPlace: String(formData.get('meetingPlace')),
-            paymentType: String(formData.get('payment')),
-            meetingInstructions: String(formData.get('directions'))
-        }
-        })
-    } catch (error) {
-        console.error("error creating carpool:", error);        
+const TRANSPORT_TYPES = ['Uber', 'Lyft', 'Personal Car', 'Taxi']
+const PAYMENT_TYPES = ['Cash', 'Venmo', 'Apple Pay', 'Zelle']
+
+function text(formData: FormData, key: string) {
+    const value = formData.get(key)
+    return typeof value === 'string' ? value.trim() : ''
+}
+
+export async function createPoolAction(_previous: CreatePoolState, formData: FormData): Promise<CreatePoolState> {
+    const session = await getServerSession(authOptions)
+    if (!session?.user) {
+        return { error: 'Please sign in with your Swarthmore account to create a pool.' }
     }
 
-    redirect('/')
+    const name = text(formData, 'name')
+    const destination = text(formData, 'destination')
+    const meetingPlace = text(formData, 'meetingPlace')
+    const transportationType = text(formData, 'transportType')
+    const paymentType = text(formData, 'payment')
+    const meetingInstructions = text(formData, 'directions')
+    const availableSeats = Number(text(formData, 'seats'))
+    const meetingTime = new Date(text(formData, 'date'))
+
+    if (!name || name.length > 100) return { error: 'Give your pool a name (up to 100 characters).' }
+    if (!destination || destination.length > 255) return { error: 'Enter a destination (up to 255 characters).' }
+    if (!meetingPlace || meetingPlace.length > 255) return { error: 'Enter a meeting location (up to 255 characters).' }
+    if (Number.isNaN(meetingTime.getTime())) return { error: 'Choose a date and time.' }
+    if (meetingTime.getTime() < Date.now() - 24 * 60 * 60 * 1000) return { error: 'Choose a date in the future.' }
+    if (!TRANSPORT_TYPES.includes(transportationType)) return { error: 'Choose a transport type.' }
+    if (!Number.isInteger(availableSeats) || availableSeats < 1 || availableSeats > 8) return { error: 'Available seats must be a whole number from 1 to 8.' }
+    if (!PAYMENT_TYPES.includes(paymentType)) return { error: 'Choose a payment method.' }
+    // `String` columns are VARCHAR(191) in MySQL.
+    if (meetingInstructions.length > 191) return { error: 'Meeting directions must be 191 characters or fewer.' }
+
+    try {
+        await prisma.carpool.create({
+            data: {
+                name,
+                destination,
+                meetingTime,
+                transportationType,
+                availableSeats,
+                meetingPlace,
+                paymentType,
+                meetingInstructions,
+            },
+        })
+    } catch (error) {
+        console.error('error creating carpool:', error)
+        return { error: 'Could not create the pool. Please try again.' }
+    }
+
+    redirect('/search-pools')
 }
-     
