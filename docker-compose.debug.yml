@@ -38,7 +38,9 @@ services:
       - MYSQL_ROOT_PASSWORD=S3cret
       - MYSQL_DATABASE=airpool_db
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      # healthcheck.sh in the 10.7 image needs a healthcheck user; mysqladmin ping
+      # only checks that the server accepts TCP connections.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 10s
       timeout: 5s
       retries: 5
