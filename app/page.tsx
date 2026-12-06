@@ -38,7 +38,7 @@ export default async function Home() {
         take: 3,
       })
 
-  const data = [""];
+  const data: string[] = [];
   for (let i = 0; i < poolsOrdered.length; i++){
     data.push(poolsOrdered[i].destination)
   }
