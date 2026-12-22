@@ -8,6 +8,10 @@ import type { Carpool } from "@prisma/client";
 
 const displayTypes = ["list", "grid"];
 
+// Meeting times are wall-clock times stored as UTC, so both parts are read as UTC.
+const formatTime = (d: Date) => d.toLocaleTimeString('en-US', { timeZone: 'UTC' });
+const formatDate = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' }).replaceAll(',', '');
+
 
 export default function Pools(props: {carpools:Carpool[]}){
 
@@ -19,7 +23,7 @@ export default function Pools(props: {carpools:Carpool[]}){
 
     const data = props.carpools.map(function(p){
         const paymentTypes = p.paymentType ? [p.paymentType] : [];
-        return <CarpoolCard key={p.id} isDotBlue={true} destination={p.destination} vehicleType={p.transportationType} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={p.meetingTime.toLocaleTimeString('en-US', { timeZone: 'UTC' })} date={p.meetingTime.toDateString()} displayType={displayTypes[displayTypeIndex]} />
+        return <CarpoolCard key={p.id} isDotBlue={true} destination={p.destination} vehicleType={p.transportationType} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={formatTime(p.meetingTime)} date={formatDate(p.meetingTime)} displayType={displayTypes[displayTypeIndex]} />
     })
 
     return (

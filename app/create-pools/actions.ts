@@ -27,7 +27,9 @@ export async function createPoolAction(_previous: CreatePoolState, formData: For
     const paymentType = text(formData, 'payment')
     const meetingInstructions = text(formData, 'directions')
     const availableSeats = Number(text(formData, 'seats'))
-    const meetingTime = new Date(text(formData, 'date'))
+    // The picker sends campus wall-clock time with no zone. Store it as if it were
+    // UTC (and show it as UTC) so it does not depend on where the server runs.
+    const meetingTime = new Date(`${text(formData, 'date')}Z`)
 
     if (!name || name.length > 100) return { error: 'Give your pool a name (up to 100 characters).' }
     if (!destination || destination.length > 255) return { error: 'Enter a destination (up to 255 characters).' }
