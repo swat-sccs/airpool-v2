@@ -1,12 +1,6 @@
 "use client"
 
 
-import SCCSBox from '@/components/SCCSBox'
-import SCCSFooter from '@/components/SCCSFooter'
-import SCCSHeader from '@/components/SCCSHeader'
-import Link from 'next/link'
-import AirpoolDropdown from '@/components/AirpoolDropdown'
-import CreateFormTextBox from '@/components/CreateFormTextBox'
 import ProfilePicture from '@/components/ProfilePicture'
 
 import CarpoolCard from "@/components/CarpoolCard";
