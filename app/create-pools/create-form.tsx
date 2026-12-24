@@ -6,7 +6,7 @@ import { createPoolAction, type CreatePoolState } from "./actions";
 const labelClass = "text-xl md:text-3xl md:text-right";
 const fieldClass = "text-lg md:text-2xl md:col-span-4 p-2 border border-black rounded-slight bg-gray-500/30 focus:outline-none focus:ring-2 focus:ring-primary w-full";
 
-export default function CreateForm(){
+export default function CreateForm({ earliest }: { earliest: string }){
     const [state, formAction, pending] = useActionState<CreatePoolState, FormData>(createPoolAction, {});
 
     return(
@@ -25,7 +25,7 @@ export default function CreateForm(){
                 <div className="md:col-span-4"><input name="destination" id="destination" required maxLength={255} placeholder="e.g. PHL Airport" className={`${fieldClass} md:w-[60%] placeholder:text-gray-600`} /></div>
 
                 <label htmlFor="date" className={labelClass}>Date:</label>
-                <div className="md:col-span-4"><input type="datetime-local" id="date" name="date" required className={`${fieldClass} md:w-[60%]`} /></div>
+                <div className="md:col-span-4"><input type="datetime-local" id="date" name="date" min={earliest} required className={`${fieldClass} md:w-[60%]`} /></div>
 
                 <label htmlFor="transportType" className={labelClass}>Transport Type:</label>
                 <div className="md:col-span-4">
