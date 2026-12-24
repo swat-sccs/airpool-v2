@@ -2,6 +2,7 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
+import { campusNow } from '@/lib/campus-time'
 import { prisma } from '@/lib/prisma'
 
 export type CreatePoolState = { error?: string }
@@ -27,13 +28,15 @@ export async function createPoolAction(_previous: CreatePoolState, formData: For
     const paymentType = text(formData, 'payment')
     const meetingInstructions = text(formData, 'directions')
     const availableSeats = Number(text(formData, 'seats'))
-    const meetingTime = new Date(text(formData, 'date'))
+    // The picker sends campus wall-clock time with no zone. Store it as if it were
+    // UTC (and show it as UTC) so it does not depend on where the server runs.
+    const meetingTime = new Date(`${text(formData, 'date')}Z`)
 
     if (!name || name.length > 100) return { error: 'Give your pool a name (up to 100 characters).' }
     if (!destination || destination.length > 255) return { error: 'Enter a destination (up to 255 characters).' }
     if (!meetingPlace || meetingPlace.length > 255) return { error: 'Enter a meeting location (up to 255 characters).' }
     if (Number.isNaN(meetingTime.getTime())) return { error: 'Choose a date and time.' }
-    if (meetingTime.getTime() < Date.now() - 24 * 60 * 60 * 1000) return { error: 'Choose a date in the future.' }
+    if (meetingTime < campusNow()) return { error: 'Choose a date and time in the future.' }
     if (!TRANSPORT_TYPES.includes(transportationType)) return { error: 'Choose a transport type.' }
     if (!Number.isInteger(availableSeats) || availableSeats < 1 || availableSeats > 8) return { error: 'Available seats must be a whole number from 1 to 8.' }
     if (!PAYMENT_TYPES.includes(paymentType)) return { error: 'Choose a payment method.' }

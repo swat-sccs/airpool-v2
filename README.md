@@ -11,7 +11,7 @@ MariaDB.
 | Route | What it does |
 | --- | --- |
 | `/` | Landing page with the most recent pools |
-| `/search-pools` | Every pool, in list or grid view |
+| `/search-pools` | Every upcoming pool, in list or grid view |
 | `/create-pools` | Create a pool (requires SCCS sign-in) |
 | `/profile-page` | Profile mock-up (work in progress) |
 
