@@ -1,14 +1,10 @@
 import SCCSBox from '@/components/SCCSBox'
-import SCCSFooter from '@/components/SCCSFooter'
 import PoolCardGrouping from '@/components/PoolCardGrouping'
-import SCCSHeader from '@/components/SCCSHeader'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 
 // Reads the database on every request, so never prerender at build time.
 export const dynamic = 'force-dynamic'
-
-const displayTypes = ["list", "grid"];
 
 export default async function Home() {
 
