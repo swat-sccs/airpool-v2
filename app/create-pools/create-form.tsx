@@ -1,5 +1,5 @@
 "use client"
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { createPoolAction, type CreatePoolState } from "./actions";
 
 // One column on phones, label | field grid from md up.
@@ -9,13 +9,21 @@ const fieldClass = "text-lg md:text-2xl md:col-span-4 p-2 border border-black ro
 export default function CreateForm({ earliest }: { earliest: string }){
     const [state, formAction, pending] = useActionState<CreatePoolState, FormData>(createPoolAction, {});
 
+    // React empties a form after its action. Sending it from here keeps what was typed when
+    // the server reports an error.
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+    }
+
     return(
         <div className="flex flex-col gap-6 md:gap-8 px-4 md:px-[5%] mt-8 md:mt-[5%] w-full max-w-6xl mx-auto">
             <h1 className="text-4xl md:text-5xl md:ml-[20%]">
                 Create an Airpool
             </h1>
 
-            <form action={formAction} className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4 md:items-center">
+            <form action={formAction} onSubmit={submit} className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4 md:items-center">
                 {state.error && <p role="alert" className="md:col-start-2 md:col-span-4 text-lg md:text-2xl text-red-700">{state.error}</p>}
 
                 <label htmlFor="name" className={labelClass}>Pool Name:</label>
