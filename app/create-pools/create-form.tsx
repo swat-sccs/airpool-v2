@@ -1,5 +1,6 @@
 "use client"
-import { startTransition, useActionState, type FormEvent } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { createPoolAction, type CreatePoolState } from "./actions";
 
 // One column on phones, label | field grid from md up.
@@ -7,14 +8,27 @@ const labelClass = "text-xl md:text-3xl md:text-right";
 const fieldClass = "text-lg md:text-2xl md:col-span-4 p-2 border border-black rounded-slight bg-gray-500/30 focus:outline-none focus:ring-2 focus:ring-primary w-full";
 
 export default function CreateForm({ earliest }: { earliest: string }){
-    const [state, formAction, pending] = useActionState<CreatePoolState, FormData>(createPoolAction, {});
+    // `formAction` is only used until the page's JavaScript has loaded; `submit` takes over then.
+    const [actionState, formAction, actionPending] = useActionState<CreatePoolState, FormData>(createPoolAction, {});
+    const [submitted, setSubmitted] = useState<CreatePoolState | null>(null);
+    const [submitting, startTransition] = useTransition();
+    const { error } = submitted ?? actionState;
+    const pending = actionPending || submitting;
 
-    // React empties a form after its action. Sending it from here keeps what was typed when
-    // the server reports an error.
+    // React empties a form after its action, and a dropped connection replaces the whole page.
+    // Sending it from here keeps what was typed in both cases.
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        startTransition(() => formAction(data));
+        startTransition(async () => {
+            try {
+                setSubmitted(await createPoolAction({}, data));
+            } catch (error) {
+                unstable_rethrow(error); // the redirect after a pool is created
+                console.error(error);
+                setSubmitted({ error: "Could not reach the server. Check your connection and try again." });
+            }
+        });
     }
 
     return(
@@ -24,7 +38,7 @@ export default function CreateForm({ earliest }: { earliest: string }){
             </h1>
 
             <form action={formAction} onSubmit={submit} className="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4 md:items-center">
-                {state.error && <p role="alert" className="md:col-start-2 md:col-span-4 text-lg md:text-2xl text-red-700">{state.error}</p>}
+                {error && <p role="alert" className="md:col-start-2 md:col-span-4 text-lg md:text-2xl text-red-700">{error}</p>}
 
                 <label htmlFor="name" className={labelClass}>Pool Name:</label>
                 <div className="md:col-span-4"><input name="name" id="name" required maxLength={100} className={`${fieldClass} md:w-[60%]`} /></div>
