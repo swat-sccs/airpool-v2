@@ -1,6 +1,8 @@
 "use client"
 import CarpoolCard from "@/components/CarpoolCard";
 import SCCSBox from "@/components/SCCSBox";
+import PoolDetailsDialog from "@/components/PoolDetailsDialog";
+import { formatDate, formatTime } from "@/lib/pool-format";
 import Link from "next/link";
 import { useState } from "react";
 import type { Carpool } from "@prisma/client";
@@ -8,14 +10,12 @@ import type { Carpool } from "@prisma/client";
 
 const displayTypes = ["list", "grid"];
 
-// Meeting times are wall-clock times stored as UTC, so both parts are read as UTC.
-const formatTime = (d: Date) => d.toLocaleTimeString('en-US', { timeZone: 'UTC' });
-const formatDate = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' }).replaceAll(',', '');
-
 
 export default function Pools(props: {carpools:Carpool[]}){
 
     const [displayTypeIndex, setDisplayTypeIndex] = useState(0);
+    const [selectedPoolId, setSelectedPoolId] = useState<number | null>(null);
+    const selectedPool = props.carpools.find((pool) => pool.id === selectedPoolId);
 
     function toggleDisplayType(){
         setDisplayTypeIndex((displayTypeIndex + 1) % displayTypes.length);
@@ -23,7 +23,7 @@ export default function Pools(props: {carpools:Carpool[]}){
 
     const data = props.carpools.map(function(p){
         const paymentTypes = p.paymentType ? [p.paymentType] : [];
-        return <CarpoolCard key={p.id} isDotBlue={true} destination={p.destination} vehicleType={p.transportationType} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={formatTime(p.meetingTime)} date={formatDate(p.meetingTime)} displayType={displayTypes[displayTypeIndex]} />
+        return <CarpoolCard key={p.id} isDotBlue={true} destination={p.destination} vehicleType={p.transportationType} paymentMethods={paymentTypes} seatCount={p.availableSeats} time={formatTime(p.meetingTime)} date={formatDate(p.meetingTime)} displayType={displayTypes[displayTypeIndex]} onOpen={() => setSelectedPoolId(p.id)} />
     })
 
     return (
@@ -44,6 +44,7 @@ export default function Pools(props: {carpools:Carpool[]}){
                 </div>
             )}
             </div>
+            {selectedPool && <PoolDetailsDialog pool={selectedPool} onClose={() => setSelectedPoolId(null)} />}
         </>
     )
 }
