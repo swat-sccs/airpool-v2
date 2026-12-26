@@ -28,7 +28,20 @@ isRoundTrip (bool): True if the carpool is round trip and false if it's one-way
 time (string): A string of the time of day the carpool will occur
 date (string): A string of the date the carpool will occur
 */
-export default function CarpoolCard (props: any){ 
+type CarpoolCardProps = {
+    displayType: string;
+    isDotBlue: boolean;
+    destination: string;
+    vehicleType: string;
+    paymentMethods?: string[];
+    seatCount: number;
+    isRoundTrip?: boolean;
+    time: string;
+    date: string;
+    onOpen?: () => void;
+};
+
+export default function CarpoolCard (props: CarpoolCardProps){
     /* Breaks up the card into smaller components, and then assemble them into the full 
     card based on the display type */
 
@@ -93,6 +106,19 @@ export default function CarpoolCard (props: any){
         </div>
     );
 
+    const detailsButton = props.onOpen && (
+        <button
+            type="button"
+            aria-label={`View pool details for ${props.destination}, ${props.date} at ${props.time}`}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+                event.currentTarget.focus();
+                props.onOpen?.();
+            }}
+            className="absolute inset-0 z-10 rounded cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        />
+    );
+
     // Make Carpool Card + Final Return
     let carpoolCard;
     if (props.displayType == "list") {
@@ -110,7 +136,7 @@ export default function CarpoolCard (props: any){
         const layoutClass = "grid-container grid items-center grid-cols-12 sm:grid-cols-11 md:h-[100px] lg:h-[137px]";
 
         carpoolCard = (
-            <div className={layoutClass + " bg-card-bg w-11/12 h-[81px] rounded drop-shadow pl-[5vw] pr-[4vw] md:pr-[6vw] lx:pr-[11vw] transition duration-[0.2s] scale-100 hover:scale-[1.01]"}>
+            <div className={layoutClass + " relative bg-card-bg w-11/12 h-[81px] rounded drop-shadow pl-[5vw] pr-[4vw] md:pr-[6vw] lx:pr-[11vw] transition duration-[0.2s] scale-100 hover:scale-[1.01]"}>
                 <div className="col-span-6 sm:col-span-5 flex flex-row items-center">
                     <div className="mr-[10px] md:mr-[42px]"> {dotDiv} </div>
                     {mainInfoDiv}
@@ -121,6 +147,7 @@ export default function CarpoolCard (props: any){
                 <div className="col-span-4 sm:col-span-3">
                     {dateTimeDiv}
                 </div>
+                {detailsButton}
             </div>
         );
     }
@@ -149,7 +176,8 @@ export default function CarpoolCard (props: any){
                 </div>
             </div>
         );
-        carpoolCard = <SCCSBox contents={carpoolCardContents} extraClasses="w-[150px] h-[180px] md:w-[256px] md:h-[264px] lg:w-[357px] lg:h-[365px] transition duration-[0.2s] scale-100 hover:scale-[1.01]" />
+        const gridCard = <SCCSBox contents={carpoolCardContents} extraClasses="w-[150px] h-[180px] md:w-[256px] md:h-[264px] lg:w-[357px] lg:h-[365px] transition duration-[0.2s] scale-100 hover:scale-[1.01] group-hover:scale-[1.01]" />;
+        carpoolCard = props.onOpen ? <div className="relative w-fit group">{gridCard}{detailsButton}</div> : gridCard;
     }
     else {
         carpoolCard = <SCCSBox contents={"Error"} />
