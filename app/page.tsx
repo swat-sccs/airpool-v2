@@ -1,6 +1,7 @@
 import SCCSBox from '@/components/SCCSBox'
 import PoolCardGrouping from '@/components/PoolCardGrouping'
 import Link from 'next/link'
+import { campusNow } from '@/lib/campus-time'
 import { prisma } from '@/lib/prisma'
 
 // Reads the database on every request, so never prerender at build time.
@@ -26,8 +27,8 @@ export default async function Home() {
     </Link>
   );
 
-      //change findMany to find recent only
       const poolsOrdered = await prisma.carpool.findMany({
+        where: { meetingTime: { gte: campusNow() } },
         orderBy: {
           id: 'desc',
         },
