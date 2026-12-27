@@ -53,7 +53,14 @@ export default async function Home() {
 
       <div className="flex flex-row flex-wrap justify-between mt-[9vh] gap-[30px] md:gap-[40px] lg:gap-[70px] mb-[32px]">
         <PoolCardGrouping header={"Common Pools"} contents={["A", "B", "C"]}/>
-        <PoolCardGrouping header={"Recent Pools"} contents={data}/>
+        {data.length > 0 ? (
+          <PoolCardGrouping header={"Recent Pools"} contents={data}/>
+        ) : (
+          <div className="mx-auto text-center">
+            <h2 className="text-[35px] md:text-[42px] lg:text-[60px]">Recent Pools</h2>
+            <p className="text-lg">No upcoming pools yet.</p>
+          </div>
+        )}
       </div>
     </>
   )
