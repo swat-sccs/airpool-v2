@@ -3,7 +3,8 @@ import CarpoolCard from "@/components/CarpoolCard";
 import SCCSBox from "@/components/SCCSBox";
 import PoolDetailsDialog from "@/components/PoolDetailsDialog";
 import { formatDate, formatTime } from "@/lib/pool-format";
-import { filterPoolsByDate, filterPoolsByDestination } from "@/lib/pool-search";
+import { filterPoolsByDate, filterPoolsByDestination, filterPoolsByTransportation } from "@/lib/pool-search";
+import { TRANSPORTATION_TYPES } from "@/lib/transportation-types";
 import Link from "next/link";
 import { useState } from "react";
 import type { Carpool } from "@prisma/client";
@@ -18,9 +19,13 @@ export default function Pools(props: {carpools:Carpool[]}){
     const [selectedPoolId, setSelectedPoolId] = useState<number | null>(null);
     const [destinationQuery, setDestinationQuery] = useState("");
     const [departureDate, setDepartureDate] = useState("");
-    const filteredPools = filterPoolsByDate(
-        filterPoolsByDestination(props.carpools, destinationQuery),
-        departureDate,
+    const [transportationType, setTransportationType] = useState("");
+    const filteredPools = filterPoolsByTransportation(
+        filterPoolsByDate(
+            filterPoolsByDestination(props.carpools, destinationQuery),
+            departureDate,
+        ),
+        transportationType,
     );
     const selectedPool = props.carpools.find((pool) => pool.id === selectedPoolId);
 
@@ -79,12 +84,24 @@ export default function Pools(props: {carpools:Carpool[]}){
                         )}
                     </div>
                 </div>
+                <div className="mt-4">
+                    <label htmlFor="transportation-filter" className="block text-lg mb-2">Transportation type</label>
+                    <select
+                        id="transportation-filter"
+                        value={transportationType}
+                        onChange={(event) => setTransportationType(event.target.value)}
+                        className="rounded border border-black bg-card-bg px-3 py-2"
+                    >
+                        <option value="">All transportation types</option>
+                        {TRANSPORTATION_TYPES.map((type) => <option key={type}>{type}</option>)}
+                    </select>
+                </div>
             </div>
                         
             <div className={`flex flex-wrap items-center ${displayTypeIndex == 0 ? "flex-col" : "flex-row gap-[80px]"} mt-[40px]`}>
             {data.length ? data : (
                 <div className="text-center text-2xl md:text-3xl py-12" role="status">
-                    {(destinationQuery.trim() || departureDate) && props.carpools.length > 0 ? (
+                    {(destinationQuery.trim() || departureDate || transportationType) && props.carpools.length > 0 ? (
                         <>No pools match your filters.</>
                     ) : (
                         <>No pools yet. <Link href="/create-pools" className="underline">Create the first one</Link>.</>
