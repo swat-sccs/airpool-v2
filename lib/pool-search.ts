@@ -10,3 +10,15 @@ export function filterPoolsByDestination<T extends { destination: string }>(
         pool.destination.toLowerCase().includes(normalizedQuery),
     );
 }
+
+export function filterPoolsByDate<T extends { meetingTime: Date | string }>(
+    pools: T[],
+    date: string,
+): T[] {
+    if (!date) return pools;
+
+    // Meeting times are stored as campus wall-clock times in UTC.
+    return pools.filter((pool) =>
+        new Date(pool.meetingTime).toISOString().slice(0, 10) === date,
+    );
+}
