@@ -1,3 +1,17 @@
+import { normalizeTransportationType } from './transportation-types';
+
+export function filterPoolsByTransportation<T extends { transportationType: string }>(
+    pools: T[],
+    type: string,
+): T[] {
+    if (!type) return pools;
+
+    const normalizedType = normalizeTransportationType(type);
+    return pools.filter((pool) =>
+        normalizeTransportationType(pool.transportationType) === normalizedType,
+    );
+}
+
 export function filterPoolsByDestination<T extends { destination: string }>(
     pools: T[],
     query: string,
