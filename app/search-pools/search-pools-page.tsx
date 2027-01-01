@@ -3,7 +3,7 @@ import CarpoolCard from "@/components/CarpoolCard";
 import SCCSBox from "@/components/SCCSBox";
 import PoolDetailsDialog from "@/components/PoolDetailsDialog";
 import { formatDate, formatTime } from "@/lib/pool-format";
-import { filterPoolsByDate, filterPoolsByDestination, filterPoolsByTransportation } from "@/lib/pool-search";
+import { filterPoolsByDate, filterPoolsByDestination, filterPoolsBySeats, filterPoolsByTransportation } from "@/lib/pool-search";
 import { TRANSPORTATION_TYPES } from "@/lib/transportation-types";
 import Link from "next/link";
 import { useState } from "react";
@@ -20,14 +20,23 @@ export default function Pools(props: {carpools:Carpool[]}){
     const [destinationQuery, setDestinationQuery] = useState("");
     const [departureDate, setDepartureDate] = useState("");
     const [transportationType, setTransportationType] = useState("");
-    const filteredPools = filterPoolsByTransportation(
+    const [minimumSeats, setMinimumSeats] = useState(0);
+    const filteredPools = filterPoolsBySeats(filterPoolsByTransportation(
         filterPoolsByDate(
             filterPoolsByDestination(props.carpools, destinationQuery),
             departureDate,
         ),
         transportationType,
-    );
+    ), minimumSeats);
     const selectedPool = props.carpools.find((pool) => pool.id === selectedPoolId);
+    const hasFilters = Boolean(destinationQuery.trim() || departureDate || transportationType || minimumSeats);
+
+    function clearFilters() {
+        setDestinationQuery("");
+        setDepartureDate("");
+        setTransportationType("");
+        setMinimumSeats(0);
+    }
 
     function toggleDisplayType(){
         setDisplayTypeIndex((displayTypeIndex + 1) % displayTypes.length);
@@ -96,13 +105,38 @@ export default function Pools(props: {carpools:Carpool[]}){
                         {TRANSPORTATION_TYPES.map((type) => <option key={type}>{type}</option>)}
                     </select>
                 </div>
+                <div className="mt-4">
+                    <label htmlFor="seats-filter" className="block text-lg mb-2">Minimum available seats</label>
+                    <select
+                        id="seats-filter"
+                        value={minimumSeats}
+                        onChange={(event) => setMinimumSeats(Number(event.target.value))}
+                        className="rounded border border-black bg-card-bg px-3 py-2"
+                    >
+                        <option value={0}>Any number</option>
+                        {Array.from({ length: 8 }, (_, index) => index + 1).map((seats) => (
+                            <option key={seats} value={seats}>{seats}+ seats</option>
+                        ))}
+                    </select>
+                </div>
+                {hasFilters && (
+                    <button type="button" onClick={clearFilters}
+                        className="mt-4 rounded border border-black bg-card-bg px-4 py-2 hover:bg-accent">
+                        Clear all filters
+                    </button>
+                )}
             </div>
                         
             <div className={`flex flex-wrap items-center ${displayTypeIndex == 0 ? "flex-col" : "flex-row gap-[80px]"} mt-[40px]`}>
             {data.length ? data : (
                 <div className="text-center text-2xl md:text-3xl py-12" role="status">
-                    {(destinationQuery.trim() || departureDate || transportationType) && props.carpools.length > 0 ? (
-                        <>No pools match your filters.</>
+                    {hasFilters && props.carpools.length > 0 ? (
+                        <>
+                            <p>No pools match your filters.</p>
+                            <button type="button" onClick={clearFilters} className="mt-3 underline">
+                                Clear filters
+                            </button>
+                        </>
                     ) : (
                         <>No pools yet. <Link href="/create-pools" className="underline">Create the first one</Link>.</>
                     )}
