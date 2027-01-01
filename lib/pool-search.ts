@@ -1,5 +1,14 @@
 import { normalizeTransportationType } from './transportation-types';
 
+export function filterPoolsBySeats<T extends { availableSeats: number }>(
+    pools: T[],
+    minimumSeats: number,
+): T[] {
+    if (!minimumSeats) return pools;
+
+    return pools.filter((pool) => pool.availableSeats >= minimumSeats);
+}
+
 export function filterPoolsByTransportation<T extends { transportationType: string }>(
     pools: T[],
     type: string,
