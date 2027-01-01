@@ -3,7 +3,7 @@ import CarpoolCard from "@/components/CarpoolCard";
 import SCCSBox from "@/components/SCCSBox";
 import PoolDetailsDialog from "@/components/PoolDetailsDialog";
 import { formatDate, formatTime } from "@/lib/pool-format";
-import { filterPoolsByDestination } from "@/lib/pool-search";
+import { filterPoolsByDate, filterPoolsByDestination } from "@/lib/pool-search";
 import Link from "next/link";
 import { useState } from "react";
 import type { Carpool } from "@prisma/client";
@@ -17,7 +17,11 @@ export default function Pools(props: {carpools:Carpool[]}){
     const [displayTypeIndex, setDisplayTypeIndex] = useState(0);
     const [selectedPoolId, setSelectedPoolId] = useState<number | null>(null);
     const [destinationQuery, setDestinationQuery] = useState("");
-    const filteredPools = filterPoolsByDestination(props.carpools, destinationQuery);
+    const [departureDate, setDepartureDate] = useState("");
+    const filteredPools = filterPoolsByDate(
+        filterPoolsByDestination(props.carpools, destinationQuery),
+        departureDate,
+    );
     const selectedPool = props.carpools.find((pool) => pool.id === selectedPoolId);
 
     function toggleDisplayType(){
@@ -57,13 +61,31 @@ export default function Pools(props: {carpools:Carpool[]}){
                         </button>
                     )}
                 </div>
+                <div className="mt-4">
+                    <label htmlFor="departure-date" className="block text-lg mb-2">Departure date</label>
+                    <div className="flex gap-2">
+                        <input
+                            id="departure-date"
+                            type="date"
+                            value={departureDate}
+                            onChange={(event) => setDepartureDate(event.target.value)}
+                            className="rounded border border-black bg-card-bg px-3 py-2"
+                        />
+                        {departureDate && (
+                            <button type="button" onClick={() => setDepartureDate("")}
+                                className="rounded border border-black bg-card-bg px-4 py-2 hover:bg-accent">
+                                Clear date
+                            </button>
+                        )}
+                    </div>
+                </div>
             </div>
                         
             <div className={`flex flex-wrap items-center ${displayTypeIndex == 0 ? "flex-col" : "flex-row gap-[80px]"} mt-[40px]`}>
             {data.length ? data : (
                 <div className="text-center text-2xl md:text-3xl py-12" role="status">
-                    {destinationQuery.trim() && props.carpools.length > 0 ? (
-                        <>No pools found for this destination.</>
+                    {(destinationQuery.trim() || departureDate) && props.carpools.length > 0 ? (
+                        <>No pools match your filters.</>
                     ) : (
                         <>No pools yet. <Link href="/create-pools" className="underline">Create the first one</Link>.</>
                     )}
