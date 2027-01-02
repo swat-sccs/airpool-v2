@@ -2,6 +2,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { createPoolAction, type CreatePoolState } from "./actions";
+import { TRANSPORTATION_TYPES } from "@/lib/transportation-types";
 
 // One column on phones, label | field grid from md up.
 const labelClass = "text-xl md:text-3xl md:text-right";
@@ -52,10 +53,7 @@ export default function CreateForm({ earliest }: { earliest: string }){
                 <label htmlFor="transportType" className={labelClass}>Transport Type:</label>
                 <div className="md:col-span-4">
                     <select name="transportType" id="transportType" required className={`${fieldClass} md:w-[30%]`}>
-                        <option>Uber</option>
-                        <option>Lyft</option>
-                        <option>Personal Car</option>
-                        <option>Taxi</option>
+                        {TRANSPORTATION_TYPES.map((type) => <option key={type}>{type}</option>)}
                     </select>
                 </div>
 
